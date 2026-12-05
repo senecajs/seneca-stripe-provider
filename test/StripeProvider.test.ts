@@ -2,7 +2,7 @@
 import * as Fs from 'fs'
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Seneca from 'seneca'
 
@@ -54,16 +54,16 @@ const LIVE = CONFIG.STRIPE_SECRET
 
 describe('stripe-provider', () => {
   test('load-plugin', async () => {
-    expect(StripeProvider).exist()
-    expect(StripeProviderDoc).exist()
+    assert.ok(null != StripeProvider)
+    assert.ok(null != StripeProviderDoc)
 
     const seneca = await makeSeneca()
-    expect(seneca.find_plugin('StripeProvider')).exist()
+    assert.ok(null != seneca.find_plugin('StripeProvider'))
 
-    expect(await seneca.post('sys:provider,provider:stripe,get:info')).contain({
-      ok: true,
-      name: 'stripe',
-    })
+    assert.partialDeepStrictEqual(
+      await seneca.post('sys:provider,provider:stripe,get:info'),
+      { ok: true, name: 'stripe' },
+    )
   })
 
   // The sdk option is an open object: any Stripe client option passes.
@@ -71,7 +71,7 @@ describe('stripe-provider', () => {
     const seneca = await makeSeneca({
       sdk: { maxNetworkRetries: 1, timeout: 20000, telemetry: false },
     })
-    expect(seneca.find_plugin('StripeProvider')).exist()
+    assert.ok(null != seneca.find_plugin('StripeProvider'))
   })
 
   test('create-checkout', LIVE, async () => {
@@ -95,9 +95,9 @@ describe('stripe-provider', () => {
     })
 
     // console.log('create-checkout ', session)
-    expect(session.id).exists()
-    expect(session.url).exists()
-    expect(session.status).equals('open')
+    assert.ok(null != session.id)
+    assert.ok(null != session.url)
+    assert.equal(session.status, 'open')
   })
 
   test('load-checkout', LIVE, async () => {
@@ -119,15 +119,15 @@ describe('stripe-provider', () => {
       cancel_url: 'https://store.example/cancel',
     })
 
-    expect(created.id).exists()
+    assert.ok(null != created.id)
 
     const loaded = await seneca
       .entity('provider/stripe/checkout')
       .load$(created.id)
 
     // console.log('load-checkout ', loaded)
-    expect(loaded.id).equals(created.id)
-    expect(loaded.status).equals('open')
+    assert.equal(loaded.id, created.id)
+    assert.equal(loaded.status, 'open')
   })
 
   test('list-checkout', LIVE, async () => {
@@ -138,7 +138,7 @@ describe('stripe-provider', () => {
       .list$({ limit: 5 })
 
     // console.log('list-checkout ', sessions)
-    expect(sessions).array()
+    assert.ok(Array.isArray(sessions))
   })
 })
 

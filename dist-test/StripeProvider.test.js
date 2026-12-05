@@ -39,7 +39,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 const Fs = __importStar(require("fs"));
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const seneca_1 = __importDefault(require("seneca"));
 const StripeProviderDoc_1 = __importDefault(require("../dist/StripeProviderDoc"));
 const __1 = __importDefault(require(".."));
@@ -77,21 +77,18 @@ const LIVE = CONFIG.STRIPE_SECRET
     };
 (0, node_test_1.describe)('stripe-provider', () => {
     (0, node_test_1.test)('load-plugin', async () => {
-        (0, code_1.expect)(__1.default).exist();
-        (0, code_1.expect)(StripeProviderDoc_1.default).exist();
+        strict_1.default.ok(null != __1.default);
+        strict_1.default.ok(null != StripeProviderDoc_1.default);
         const seneca = await makeSeneca();
-        (0, code_1.expect)(seneca.find_plugin('StripeProvider')).exist();
-        (0, code_1.expect)(await seneca.post('sys:provider,provider:stripe,get:info')).contain({
-            ok: true,
-            name: 'stripe',
-        });
+        strict_1.default.ok(null != seneca.find_plugin('StripeProvider'));
+        strict_1.default.partialDeepStrictEqual(await seneca.post('sys:provider,provider:stripe,get:info'), { ok: true, name: 'stripe' });
     });
     // The sdk option is an open object: any Stripe client option passes.
     (0, node_test_1.test)('sdk-option', async () => {
         const seneca = await makeSeneca({
             sdk: { maxNetworkRetries: 1, timeout: 20000, telemetry: false },
         });
-        (0, code_1.expect)(seneca.find_plugin('StripeProvider')).exist();
+        strict_1.default.ok(null != seneca.find_plugin('StripeProvider'));
     });
     (0, node_test_1.test)('create-checkout', LIVE, async () => {
         const seneca = await makeSeneca();
@@ -111,9 +108,9 @@ const LIVE = CONFIG.STRIPE_SECRET
             cancel_url: 'https://store.example/cancel',
         });
         // console.log('create-checkout ', session)
-        (0, code_1.expect)(session.id).exists();
-        (0, code_1.expect)(session.url).exists();
-        (0, code_1.expect)(session.status).equals('open');
+        strict_1.default.ok(null != session.id);
+        strict_1.default.ok(null != session.url);
+        strict_1.default.equal(session.status, 'open');
     });
     (0, node_test_1.test)('load-checkout', LIVE, async () => {
         const seneca = await makeSeneca();
@@ -132,13 +129,13 @@ const LIVE = CONFIG.STRIPE_SECRET
             success_url: 'https://store.example/success',
             cancel_url: 'https://store.example/cancel',
         });
-        (0, code_1.expect)(created.id).exists();
+        strict_1.default.ok(null != created.id);
         const loaded = await seneca
             .entity('provider/stripe/checkout')
             .load$(created.id);
         // console.log('load-checkout ', loaded)
-        (0, code_1.expect)(loaded.id).equals(created.id);
-        (0, code_1.expect)(loaded.status).equals('open');
+        strict_1.default.equal(loaded.id, created.id);
+        strict_1.default.equal(loaded.status, 'open');
     });
     (0, node_test_1.test)('list-checkout', LIVE, async () => {
         const seneca = await makeSeneca();
@@ -146,7 +143,7 @@ const LIVE = CONFIG.STRIPE_SECRET
             .entity('provider/stripe/checkout')
             .list$({ limit: 5 });
         // console.log('list-checkout ', sessions)
-        (0, code_1.expect)(sessions).array();
+        strict_1.default.ok(Array.isArray(sessions));
     });
 });
 async function makeSeneca(options = { sdk: SDK }) {

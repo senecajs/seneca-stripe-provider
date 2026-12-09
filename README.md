@@ -108,9 +108,8 @@ SENECA_TEST_STRIPE_MOCK=http://127.0.0.1:12111 npm test
 
 ## Options
 
-* `debug` : boolean
+* `debug` : boolean <i><small>false</small></i>
 * `sdk` : object
-* `init$` : boolean
 
 
 <!--END:options-->
